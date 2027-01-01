@@ -59,14 +59,16 @@ npm から とってきた UMD 版を そのまま つないだものです。
 
 ## Klee One（フォント）
 
-- **どこで使っているか**：`index.html` の Google Fonts 読みこみ
+- **どこで使っているか**：`fonts/*.woff2` と `fonts.css`
+  （`node tools/fonts/build-fonts.mjs` の 生成物）
 - **出典**：<https://fonts.google.com/specimen/Klee+One>
-- **ライセンス**：SIL Open Font License 1.1
+  Copyright The Klee One Project Authors
+- **ライセンス**：SIL Open Font License 1.1（全文は `fonts/OFL.txt`）
 
-これは **見た目だけ**の依存です。学校で ふさがれても
-字の形が かわるだけで アプリは そのまま 動きます
-（端末側の 教科書体・ゴシック体に 落ちます）。
-そのため 自己ホストせず CDN のままに してあります。
+端末に 教科書体が 入っていないときの、ひかえの 書体です。
+もとは Google Fonts から 読んでいましたが、学校で ふさがれると
+字の形が かわってしまうため、自分側に 置きました。
+いまは **外から 取っていません。**
 
 ## UD デジタル 教科書体
 

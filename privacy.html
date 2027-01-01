@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 読むだけの ページ。プログラムは 1行も うごかさず、外からも なにも 読まない。
+
+       ⚠️ ここに 書いてあることは、アプリの 中身と 合っていなければ ならない。
+          保存するもの・外へ 送るもの・消しかたを 変えたら、ここも いっしょに 直し、
+          「最終更新」の 日付も 変えること。
+          外の 相手だけは tools/check-project.mjs（LEGAL_PAGES）が
+          index.html の CSP と つき合わせている。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>プライバシーポリシー | ひらがな・カタカナかきかたマスター</title>
+  <meta name="description" content="「ひらがな・カタカナかきかたマスター」のプライバシーポリシーです。端末の中に保存するもの、読み上げの声のこと、消しかたを説明しています。" />
+  <meta name="theme-color" content="#b34328" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/legal.css" />
+</head>
+<body>
+
+<header class="lg-top">
+  <p class="lg-app"><img src="./icon-192.png" width="36" height="36" alt="" />かきかたマスター</p>
+  <a class="lg-btn" href="./">アプリに もどる</a>
+</header>
+
+<main class="lg-sheet">
+  <h1>プライバシーポリシー</h1>
+  <p class="lg-meta">最終更新：<time datetime="2027-01-01">2027年1月1日</time></p>
+
+  <p>「ひらがな・カタカナかきかたマスター」（以下「このアプリ」）が、何を保存し、何を外へ送るのかを説明します。</p>
+
+  <section class="lg-box">
+    <h2>要点</h2>
+    <ul>
+      <li>名前・出席番号・クラス・メールアドレスを入れるところはありません。登録やログインもありません。</li>
+      <li>練習のきろくは、使っている端末のブラウザの中に残ります。制作者には届きません。</li>
+      <li>このアプリが、<strong>きろくや書いた字を外へ送ることはありません。</strong></li>
+      <li>読み上げの声は、端末やブラウザによっては、読む文字を声の提供元へ送って作られます（3 で説明します）。</li>
+      <li>広告、アクセス解析、行動を追いかけるしくみはありません。</li>
+    </ul>
+  </section>
+
+  <section class="lg-box is-kids">
+    <h2>こどもの みなさんへ</h2>
+    <ul>
+      <li>れんしゅうの きろくは、いま つかって いる きかいの なかに のこります。</li>
+      <li>「ずかん」の ことばに、じぶんや ともだちの なまえは つかわないでね。</li>
+      <li>わからない ことは、せんせいや おうちの ひとに きいてね。</li>
+    </ul>
+  </section>
+
+  <h2>1. 制作者と連絡先</h2>
+  <ul>
+    <li>制作者：GIGAyama（個人／小学校教員）</li>
+    <li>連絡先：<a href="https://giga-school.com/#contact">GIGA school の「お問い合わせ」</a></li>
+  </ul>
+
+  <h2>2. 端末の中に保存するもの</h2>
+  <p>次のものを、使っている端末のブラウザの中（ローカルストレージとキャッシュストレージ）に保存します。ほかの端末や、同じ端末の別のブラウザからは見えません。</p>
+  <table>
+    <thead>
+      <tr><th scope="col">保存するもの</th><th scope="col">中身</th><th scope="col">使いみち</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">練習のきろく</th>
+        <td data-label="中身">文字ごとの進みぐあい、練習した回数、つづけた日数、その日にした練習の数（130日分まで）、もらった「はんこ」</td>
+        <td data-label="使いみち">つぎに練習する文字、めあて、はんこのカレンダー</td>
+      </tr>
+      <tr>
+        <th scope="row">ふくしゅうの予定</th>
+        <td data-label="中身">問題ごとの、あたった数、まちがえた数、つぎに出す日</td>
+        <td data-label="使いみち">日をあけて、もう一度出すため</td>
+      </tr>
+      <tr>
+        <th scope="row">ちからだめしの結果</th>
+        <td data-label="中身">「よみめいじん」の点数と日付（24回分まで）</td>
+        <td data-label="使いみち">折れ線グラフ、問題の出しかたの調整</td>
+      </tr>
+      <tr>
+        <th scope="row">「ずかん」と「しりとり」</th>
+        <td data-label="中身">「ずかん」に入れた言葉、選んだ絵、入れた日時、しりとりの最高記録</td>
+        <td data-label="使いみち">集めた言葉の一覧、しりとり</td>
+      </tr>
+      <tr>
+        <th scope="row">設定</th>
+        <td data-label="中身">音のオン・オフ</td>
+        <td data-label="使いみち">次に開いたときも同じにするため</td>
+      </tr>
+      <tr>
+        <th scope="row">学習ログ</th>
+        <td data-label="中身">活動ごとに残す控え（新しいほうから500件まで）。練習した文字や単元、正解・不正解、やりなおした回数、ヒントを使ったか、かかった時間、まちがえた答え、苦手な文字や言葉、日時</td>
+        <td data-label="使いみち">まなびクエストでの集計（4 で説明します）</td>
+      </tr>
+      <tr>
+        <th scope="row">アプリの部品</th>
+        <td data-label="中身">画面、プログラム、かきじゅんデータ、絵、字体のファイル</td>
+        <td data-label="使いみち">インターネットにつながっていなくても開けるようにするため</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>書いた字の線や絵は、保存しません。</strong>採点は端末の中だけで行い、残すのは、正解かどうか、かかった時間などの結果だけです。</p>
+  <p>「ずかん」の言葉は、ひらがなとカタカナで自由に作れます（8文字まで）。自分や友だちの名前など、だれのことか分かる言葉は入れないように、先生や保護者の方から伝えてください。</p>
+
+  <h2>3. 外へ送るもの</h2>
+  <p>このアプリは、きろくも、書いた字も、外へ送りません。インターネットを使うのは、アプリの部品を読みこむときと、次の場合だけです。</p>
+
+  <h3>読み上げの声</h3>
+  <p>文字や言葉の読み上げには、端末やブラウザに入っている「声のはたらき」を使います。端末・ブラウザ・声の種類によっては、声を作るために、<strong>読み上げる文字が声の提供元（Google や Microsoft など）へ送られる</strong>ことがあります。送られることがあるのは、練習中の文字や言葉、「よくできました」などの声かけ、点数、「ずかん」に入れた言葉です。送られたあとの扱いは、それぞれの提供元の決まりによります。</p>
+  <p>画面の右上にあるスピーカーのボタンで音をオフにすると、読み上げは止まります。</p>
+
+  <h3>カメラ・マイク</h3>
+  <p>どちらも使いません。</p>
+
+  <h3>アプリを配っているところ</h3>
+  <p>このアプリは、GitHub（アメリカ）の <a href="https://pages.github.com/">GitHub Pages</a> から配っています。ページを開いたとき、安全を守るために、端末の通信元を表す番号（IPアドレス）などが GitHub のサーバーに記録されることがあります。制作者は、この記録を見ることができません。</p>
+
+  <h2>4. まなびクエストとのつながり</h2>
+  <p>まなびクエストは、学習の記録をまとめて見るための、同じ制作者のアプリです。学校で使うときは、先生が自分の Google アカウントに用意します。</p>
+  <ul>
+    <li>学習ログの控えを、同じブラウザの中の、まなびクエスト用の場所<span class="lg-host">（gamification.giga-school.com）</span>にも置きます。端末の中での受け渡しなので、控えが端末の外へ出ることはありません。まなびクエストを使っていないときも、控えは置かれます。どこまで置いたかの目印も、端末の中に残します。</li>
+    <li>先生がまなびクエストを用意し、その設定をした「学習ポータル」を開いたときに限り、学習ログが<strong>先生の Google スプレッドシート</strong>へ送られます。「おくる」を押したときのほか、学習ポータルを開いたときに自動でも送られます（自動で送らない設定にもできます）。このとき、だれの記録か分かるように、まなびクエストへのログインや、学習ポータルに入れた出席番号と結びつきます。</li>
+    <li>送り先は、先生や学校が管理する Google アカウントの中です。制作者には届きません。</li>
+  </ul>
+  <p>くわしくは、<a href="https://gamification.giga-school.com/privacy.html">まなびクエストのプライバシーポリシー</a>をご覧ください。</p>
+
+  <h2>5. Cookie・広告・アクセス解析</h2>
+  <p>このアプリは Cookie を使いません。広告、アクセス解析、行動を追いかけるしくみもありません。</p>
+
+  <h2>6. 第三者への提供</h2>
+  <p>制作者は、利用者のきろくを受け取りません。そのため、第三者に渡したり、売ったりすることもありません。</p>
+
+  <h2>7. 保存する期間と、消しかた</h2>
+  <p>きろくは、消すまで端末の中に残ります。2 の表に「130日分まで」「24回分まで」「500件まで」と書いたものは、こえた分が古いほうから消えます。ほかに、制作者が期限を決めて消すことはありません。ただし、iPad・iPhone の Safari は、7日間開かなかったサイトのデータを自動で消すことがあります。</p>
+  <table>
+    <thead>
+      <tr><th scope="col">消したいもの</th><th scope="col">消しかた</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">「ずかん」の言葉 1つ</th>
+        <td data-label="消しかた">「ずかん」で、言葉の右上にあるごみ箱のしるしを押す</td>
+      </tr>
+      <tr>
+        <th scope="row">このアプリのきろくと設定の全部</th>
+        <td data-label="消しかた">画面の右上にある歯車のボタン → 「けす」</td>
+      </tr>
+      <tr>
+        <th scope="row">学習ログもふくめた全部</th>
+        <td data-label="消しかた">ブラウザの設定で、<span class="lg-host">kana-master.giga-school.com</span> のデータを消す</td>
+      </tr>
+      <tr>
+        <th scope="row">まなびクエスト用の控え</th>
+        <td data-label="消しかた">ブラウザの設定で、<span class="lg-host">gamification.giga-school.com</span> のデータを消す（ほかの学習アプリの控えと、学習ポータルの設定も一緒に消えます）</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>アプリの中の「けす」では、学習ログは残ります。<strong>端末を返すときや、別の児童に渡すときは、下の2つもブラウザの設定から消してください。</strong></p>
+  <p>先生の Google スプレッドシートへ送られた分は、そのファイルを管理する先生や学校が消します。</p>
+
+  <h2>8. 学校で使うとき</h2>
+  <p>このアプリは個人が作ったもので、学校や教育委員会の公式なサービスではありません。<strong>学校で使う前に、設置者（教育委員会など）が定める情報セキュリティポリシーと、個人情報の取り扱いの決まりを必ずご確認ください。</strong></p>
+  <p>児童・生徒が使うときは、教職員の指導のもとでご利用ください。16歳未満の方が使うときは、保護者（法定代理人）の方にも内容をご確認いただいたうえでご利用ください。</p>
+
+  <h2>9. このページの変更</h2>
+  <p>内容を変えたときは、このページの「最終更新」の日付を改めます。</p>
+
+  <h2>10. お問い合わせ</h2>
+  <p>このページについてのお問い合わせは、<a href="https://giga-school.com/#contact">GIGA school の「お問い合わせ」</a>からお願いします。</p>
+
+  <ul class="lg-nav">
+    <li><a class="lg-btn" href="./">かきかたマスターに もどる</a></li>
+    <li><a class="lg-btn" href="./terms.html">利用規約</a></li>
+    <li><a class="lg-btn" href="https://giga-school.com/">GIGA school</a></li>
+  </ul>
+</main>
+
+<footer class="lg-foot">
+  <p>ひらがな・カタカナかきかたマスター<span class="lg-host">（kana-master.giga-school.com）</span>／ GIGAyama</p>
+</footer>
+
+</body>
+</html>

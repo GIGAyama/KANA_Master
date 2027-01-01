@@ -54,6 +54,13 @@ const SCREENS = [
   { name: 'リセットの かくにん',   steps: ['@reset'] },
 ];
 
+/* 読むだけの ページ（規約）。アプリとは べつの 1まいなので、じかに ひらいて 測る。
+   端末が 暗い 配色だと 暗い 色で 出るので、両方 測る。 */
+const PAGES = [
+  { name: 'プライバシーポリシー', file: 'privacy.html' },
+  { name: '利用規約',             file: 'terms.html' },
+];
+
 /* ── scanPage の 結果を、この 道具の 集計の 形に うつす ─────────── */
 const toReport = (scan) => ({
   contrast: scan.contrast.map((c) => ({
@@ -94,7 +101,18 @@ const VIEWPORTS = [
 
 let totalContrast = 0, totalTap = 0, totalScroll = 0;
 const problems = { contrast: new Map(), tap: new Map() };
-const jsErrors = [], cspViolations = [];
+const jsErrors = [], cspViolations = [], unopened = [];
+
+/* 1画面ぶんの 結果を 集計に 足して、1行 出す */
+function record(name, vp, r) {
+  totalContrast += r.contrast.length;
+  totalTap += r.tap.length;
+  if (vp.width === 320 && r.hScroll > 0) totalScroll += 1;
+  for (const c of r.contrast) problems.contrast.set(`${c.sel}|${c.text}`, { ...c, screen: name, vp: vp.width });
+  for (const t of r.tap) problems.tap.set(`${t.sel}|${t.label}`, { ...t, screen: name, vp: vp.width });
+  console.log(`  ${name.padEnd(18)} コントラスト ${String(r.contrast.length).padStart(3)}件 / タップ${TAP_MIN}px未満 ${String(r.tap.length).padStart(3)}件 / 横はみ出し ${r.hScroll}px`
+    + `${r.overflowBy.length ? `（${r.overflowBy.join(', ')}）` : ''}  [測った 文字 ${r.checked.texts}・ボタン ${r.checked.taps}]`);
+}
 
 for (const vp of VIEWPORTS) {
   console.log(`\n══ ${vp.name} ═══════════════════════════════════`);
@@ -116,13 +134,23 @@ for (const vp of VIEWPORTS) {
       console.log(`  ${s.name.padEnd(18)} … たどりつけず（${String(e.message).split('\n')[0].slice(0, 60)}）`);
       continue;
     }
-    totalContrast += r.contrast.length;
-    totalTap += r.tap.length;
-    if (vp.width === 320 && r.hScroll > 0) totalScroll += 1;
-    for (const c of r.contrast) problems.contrast.set(`${c.sel}|${c.text}`, { ...c, screen: s.name, vp: vp.width });
-    for (const t of r.tap) problems.tap.set(`${t.sel}|${t.label}`, { ...t, screen: s.name, vp: vp.width });
-    console.log(`  ${s.name.padEnd(18)} コントラスト ${String(r.contrast.length).padStart(3)}件 / タップ${TAP_MIN}px未満 ${String(r.tap.length).padStart(3)}件 / 横はみ出し ${r.hScroll}px`
-      + `${r.overflowBy.length ? `（${r.overflowBy.join(', ')}）` : ''}  [測った 文字 ${r.checked.texts}・ボタン ${r.checked.taps}]`);
+    record(s.name, vp, r);
+  }
+
+  for (const s of PAGES) {
+    for (const [colorScheme, word] of [['light', '明'], ['dark', '暗']]) {
+      const name = `${s.name}（${word}）`;
+      await page.emulateMedia({ colorScheme });
+      await page.goto(URL_BASE + s.file, { waitUntil: 'load' });
+      // 見出しを たしかめてから 測る。404 の 画面を 測っても「0件」に なってしまうため
+      const h1 = await page.locator('h1').first().textContent({ timeout: 3000 }).catch(() => '');
+      if (h1 !== s.name) {
+        unopened.push(`${name} ${vp.width}px`);
+        console.log(`  ${name.padEnd(18)} … ひらけず（見出しが「${h1}」）`);
+        continue;
+      }
+      record(name, vp, toReport(await page.evaluate(scanPage, { tapMinPx: TAP_MIN })));
+    }
   }
   await ctx.close();
 }
@@ -143,5 +171,7 @@ cspViolations.slice(0, 5).forEach((v) => console.log('   ', v.slice(0, 160)));
 console.log(`JS エラー            : ${jsErrors.length} 件`);
 [...new Set(jsErrors)].slice(0, 8).forEach((v) => console.log('   ', v.slice(0, 160)));
 
-const ng = problems.contrast.size + problems.tap.size + totalScroll + cspViolations.length + jsErrors.length;
+console.log(`ひらけなかった ページ : ${unopened.length} 件${unopened.length ? `（${unopened.join(' / ')}）` : ''}`);
+
+const ng = problems.contrast.size + problems.tap.size + totalScroll + cspViolations.length + jsErrors.length + unopened.length;
 process.exit(ng ? 1 : 0);

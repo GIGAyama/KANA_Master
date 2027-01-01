@@ -9782,8 +9782,9 @@ function GuardianPanel({ progress, skill, log, words, mim, tier, onCheck }) {
           </div>
         )}
         <div className="text-[10px] font-medium text-sumi-600 leading-relaxed">
-          記録はこの端末の中だけに保存され、どこにも送信されません。
-          消したいときは 右上の設定（歯車）から「さいしょから」を選んでください。
+          記録はこの端末の中だけに保存され、このアプリが外へ送ることはありません。
+          消したいときは、右上の設定（歯車）を押してください。まなびクエスト用の学習ログは消えません。
+          くわしいことは、画面のいちばん下の「プライバシー」（たてのしるし）に書いてあります。
         </div>
       </div>
     </details>

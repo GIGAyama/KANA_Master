@@ -51,7 +51,8 @@ const stripHtmlComments = (s) => s.replace(/<!--[\s\S]*?-->/g, ' ');
 const CHECKS = [
 
   { id: 'LEGAL_FILES', title: '法務ファイルが ある',
-    run: () => ['LICENSE', '.gitignore', '.github/dependabot.yml', 'THIRD-PARTY-NOTICES.md']
+    run: () => ['LICENSE', '.gitignore', '.github/dependabot.yml', 'THIRD-PARTY-NOTICES.md',
+                'privacy.html', 'terms.html', 'css/legal.css', 'fonts/OFL.txt']
       .filter((f) => !existsSync(p(f))).map((f) => `${f} が ない`),
     selfTest: () => (existsSync(p('LICENSE')) ? [] : ['x']).length === 0 },
 
@@ -64,13 +65,13 @@ const CHECKS = [
     } },
 
   { id: 'NO_BROWSER_BABEL', title: 'ブラウザで JSX を コンパイルしていない',
-    files: ['index.html', 'offline.html'],
+    files: ['index.html', 'offline.html', 'privacy.html', 'terms.html'],
     test: (src, f) => (/babel\/standalone|type=["']text\/babel["']/.test(src)
       ? [`${f}: @babel/standalone を ブラウザへ 送っている（3MB・毎回コンパイル・ふさがれると 白い画面）`] : []),
     broken: '<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>' },
 
   { id: 'NO_CDN_CODE', title: 'CDN から 実行コードを 取っていない',
-    files: ['index.html', 'offline.html', 'sw.js', 'src/App.jsx', 'src/boot.js', 'src/install-hook.js'],
+    files: ['index.html', 'offline.html', 'privacy.html', 'terms.html', 'sw.js', 'src/App.jsx', 'src/boot.js', 'src/install-hook.js'],
     test: (src, f) => {
       const hits = [...src.matchAll(/https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.[a-z.]+|cdn\.tailwindcss\.com)[^\s"'`)]*/g)]
         .map((m) => m[0]);
@@ -79,7 +80,7 @@ const CHECKS = [
     broken: 'const u = "https://cdn.jsdelivr.net/npm/chart.js";' },
 
   { id: 'VIEWPORT', title: 'viewport が ただしい',
-    files: ['index.html', 'offline.html'],
+    files: ['index.html', 'offline.html', 'privacy.html', 'terms.html'],
     test: (src, f) => {
       const m = src.match(/<meta[^>]*name=["']viewport["'][^>]*>/i);
       if (!m) return [`${f}: viewport が ない`];
@@ -92,7 +93,7 @@ const CHECKS = [
     broken: '<meta name="viewport" content="width=device-width, user-scalable=no, viewport-fit=cover">' },
 
   { id: 'CSP', title: 'CSP が 入っていて インラインを 許していない',
-    files: ['index.html'],
+    files: ['index.html', 'privacy.html', 'terms.html'],
     test: (src, f) => {
       /* content の 値は ダブルクォートで 囲む 前提で 取り出す。
          ["'] で ゆるく 受けると、`default-src 'self'` の
@@ -110,7 +111,7 @@ const CHECKS = [
     broken: `<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; object-src 'none';">` },
 
   { id: 'NO_INLINE_SCRIPT', title: 'インラインの <script> と onclick= が ない',
-    files: ['index.html', 'offline.html'],
+    files: ['index.html', 'offline.html', 'privacy.html', 'terms.html'],
     test: (src, f) => {
       const bad = [];
       src = stripHtmlComments(src);
@@ -124,7 +125,7 @@ const CHECKS = [
     broken: '<button onclick="initGame()">start</button>' },
 
   { id: 'VIEWPORT_100VH', title: '100vh を 単独で 使っていない',
-    files: ['src/extra.css', 'offline.html'],
+    files: ['src/extra.css', 'css/legal.css', 'offline.html'],
     test: (src, f) => {
       const bad = [];
       const lines = src.split('\n');
@@ -216,6 +217,87 @@ const CHECKS = [
       return [];
     },
     broken: `  if (req.mode === 'navigate') {\n    const fresh = await fetch(req);\n    cache.put('./index.html', fresh.clone());\n    return fresh;\n  }` },
+
+  { id: 'SW_PAGE_OWN_NAME', title: 'sw.js が ほかの ページを アプリ本体の 名前で しまっていない',
+    files: ['sw.js'],
+    test: (src, f) => (/\.put\(\s*['"]\.\/(?:index\.html)?['"]/.test(stripComments(src))
+      ? [`${f}: どの ページも './index.html' の 名前で しまっている … プライバシーの ページを 1回 ひらいただけで、`
+         + '圏外で ひらく アプリが その ページに すりかわる'] : []),
+    broken: `if (fresh.ok) { cache.put('./index.html', fresh.clone()).catch(() => {}); }` },
+
+  { id: 'SW_LEGAL_PRECACHE', title: 'sw.js が 規約の ページを 先読みしている',
+    files: ['sw.js'],
+    test: (src, f) => ['./privacy.html', './terms.html', './css/legal.css']
+      .filter((u) => !stripComments(src).includes(`'${u}'`))
+      .map((u) => `${f}: 先読みに ${u} が ない … 圏外で ひらけず、ページを 直しても 版が かわらない`),
+    broken: `const PRECACHE_URLS = ['./', './index.html', './offline.html'];` },
+
+  /* ── 規約の ページ ───────────────────────────────────
+     アプリの いちばん下の「利用規約」「プライバシー」は、正本の部品
+     web/giga-app-links.js が この 2つの 名前で リンクを はる。
+     ファイルが 無いと、そのリンクが 行き止まりに なる
+     （2027-01-01 まで 実際に そうなっていた）。 */
+  { id: 'LEGAL_PAGES', title: '規約の ページの 形と リンク先が ただしい',
+    files: ['privacy.html', 'terms.html'],
+    test: (src, f) => {
+      const text = stripHtmlComments(src);
+      const other = f === 'terms.html' ? 'privacy.html' : 'terms.html';
+      const bad = [];
+
+      // 読むだけの ページ。プログラムも 直書きの 見た目も 置かない（CSP で 動かない）
+      if (/<script\b|<style\b|\sstyle=/i.test(text)) bad.push(`${f}: script か 直書きの style が ある`);
+
+      // 行き先。アプリに もどれること・もう1枚へ 行けること・連絡先が あること
+      const hrefs = [...text.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
+      for (const [want, what] of [
+        ['./', 'アプリに もどる リンク'],
+        [`./${other}`, `${other} への リンク`],
+        ['https://giga-school.com/#contact', 'お問い合わせへの リンク'],
+      ]) if (!hrefs.includes(want)) bad.push(`${f}: ${what}（${want}）が ない`);
+      for (const h of hrefs.filter((v) => !/^(https?:|#|\.\/$)/.test(v))) {
+        if (!existsSync(p(h.split(/[?#]/)[0]))) bad.push(`${f}: リンク先が ない（${h}）`);
+      }
+
+      // 「最終更新」の 目に 見える 日付と、機械が 読む 日付が おなじか
+      const t = text.match(/<time datetime="(\d{4})-(\d{2})-(\d{2})">(\d+)年(\d+)月(\d+)日<\/time>/);
+      if (!t) bad.push(`${f}: 「最終更新」の 日付が ない`);
+      else if (+t[1] !== +t[4] || +t[2] !== +t[5] || +t[3] !== +t[6]) bad.push(`${f}: 「最終更新」の 日付が 2とおり ある（${t[0]}）`);
+
+      // どこに 置いてある アプリの 話なのか
+      const host = (read('CNAME') || '').trim();
+      if (host && !text.includes(host)) bad.push(`${f}: 置き場所（${host}）が 書かれていない`);
+      return bad;
+    },
+    broken: '<a href="./nai.html">もどる</a><time datetime="2027-01-01">2026年1月1日</time>' },
+
+  /* 書いてあることが 本当かどうかは、ほとんど 人が 読んで たしかめるしか ない。
+     それでも「だれと 通信するか」「声・カメラ・マイク・Cookie を つかうか」は
+     コードと つき合わせられる。ずれると、学校へ うその 説明を することに なる。 */
+  { id: 'PRIVACY_TRUTH', title: 'privacy.html の 説明が アプリの 中身と 合っている',
+    files: ['privacy.html'],
+    test: (src, f) => {
+      const text = stripHtmlComments(src).replace(/<[^>]+>/g, '');
+      const bad = [];
+
+      const csp = stripHtmlComments(read('index.html') || '').match(/http-equiv=["']Content-Security-Policy["'][^>]*content="([^"]*)"/i);
+      if (!csp) return [`${f}: index.html の CSP が 読めないので たしかめられない`];
+      for (const name of ['connect-src', 'frame-src']) {
+        const list = (csp[1].match(new RegExp(`${name}\\s+([^;]+)`)) || [])[1] || '';
+        for (const u of list.split(/\s+/).filter((v) => /^(https?|wss?):/.test(v))) {
+          const host = u.replace(/^\w+:\/\//, '').split('/')[0];
+          if (!text.includes(host)) bad.push(`${f}: 通信する 相手 ${host}（index.html の ${name}）が 書かれていない`);
+        }
+      }
+
+      const code = ['src/App.jsx', 'src/boot.js', 'studyLog.js', 'studySession.js'].map((x) => stripComments(read(x) || '')).join('\n');
+      for (const [re, want, what] of [
+        [/speechSynthesis/, /読み上げの声[\s\S]*声の提供元/, '読み上げ（speechSynthesis）'],
+        [/getUserMedia|MediaRecorder|SpeechRecognition/, /カメラ・マイク(?!\s*どちらも使いません)/, 'カメラ・マイク'],
+        [/document\.cookie/, /Cookie を使います/, 'Cookie'],
+      ]) if (re.test(code) && !want.test(text)) bad.push(`${f}: アプリは ${what}を つかっているのに、その 説明に なっていない`);
+      return bad;
+    },
+    broken: '<p>このアプリは、なにも 送りません。</p>' },
 
   { id: 'PAGES_404', title: '404.html が あって リンクが 絶対パス',
     run: () => {

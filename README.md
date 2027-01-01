@@ -29,7 +29,11 @@
 
 GitHub Pages で公開しています。
 
-**公開 URL： https://gigayama.github.io/KANA_Master/**
+**公開 URL： https://kana-master.giga-school.com/**
+（2026-08-21 に、旧 `https://gigayama.github.io/KANA_Master/` から 専用ドメインへ 移しました）
+
+- [プライバシーポリシー](https://kana-master.giga-school.com/privacy.html) ／ [利用規約](https://kana-master.giga-school.com/terms.html)
+  （どの画面でも いちばん下から ひらけます）
 
 手元で見るときは、`file://` ではなく サブパス付きのサーバーで開いてください。
 Service Worker も CSP も manifest も `file://` では効かないため、
@@ -70,23 +74,27 @@ node tools/serve.mjs 8788
 
 | コマンド | 見るもの |
 | --- | --- |
-| `npm run check` | 品質ゲート（静的・20 項目）＋ 学習ログのテスト |
+| `npm run check` | 品質ゲート（静的。艦隊共通の検査と、このアプリの検査）＋ 学習ログのテスト |
 | `node tools/check-project.mjs --self-test` | **検査そのものが動いているか**（わざと壊した入力を与える） |
-| `node tools/measure-display.mjs` | 実ブラウザで コントラスト・タップ44px・CSP違反・JSエラー |
-| `node tools/measure-pwa.mjs` | Service Worker の登録・初回リロード・更新・圏外・他アプリのキャッシュ |
+| `node tools/measure-display.mjs` | 実ブラウザで コントラスト・タップ44px・CSP違反・JSエラー（規約のページは 明るい配色と 暗い配色の 両方） |
+| `node tools/measure-pwa.mjs` | Service Worker の登録・初回リロード・更新・圏外（ほかのページを ひらいた あとでも アプリが すりかわらないか）・他アプリのキャッシュ |
 
 静的ゲートが見ているのは、CDN から実行コードを取っていないこと・CSP と
 インライン `<script>`・`viewport` と `100vh`・`sw.js` が他アプリのキャッシュを
 消さないこと・`localStorage.clear()` を使っていないこと・manifest の
-`id`/`scope`/`start_url`・画像サイズ・**生成物が原本とそろっているか**などです。
+`id`/`scope`/`start_url`・画像サイズ・**生成物が原本とそろっているか**・
+規約のページの リンク先と、そこに書いた通信先が 実際と同じか などです。
 
 これらは GitHub Actions（`.github/workflows/ci.yml`）で、`pull_request` と
 `main` への push の両方で 走ります（`check` ジョブが静的、`measure` ジョブが
 Chromium での実測）。実測の結果は `AUDIT.md` にあります。
 
-**公開 URL： https://gigayama.github.io/KANA_Master/**
-
 ### ⚠️ リポジトリ名（URL）を 変えたら、**すでに入れてあるアプリは 入れ直しが要る**
+
+> この節は、専用ドメインへ 移る前（`gigayama.github.io` に 置いていたころ）の 話です。
+> **ドメインが 変わると、記録の置き場所（`localStorage`）も 別になります。**
+> `gigayama.github.io` で つけた記録は、`kana-master.giga-school.com` へは 引きつがれません。
+> 下の「記録は 消えません」は、同じドメインの中で フォルダ名だけが 変わったときの 話です。
 
 GitHub Pages の URL は `https://<ユーザー名>.github.io/<リポジトリ名>/` です。
 リポジトリ名を変えると URL が変わり、**古い URL は 転送されず 404 になります**
@@ -106,7 +114,7 @@ GitHub の英語の 404（`File not found`）だけが出る。ブラウザで
 その端末は 古い URL を たたきつづけます。直し方は 端末ごとの入れ直しです。
 
 1. ホーム画面（Chromebook はランチャー）の アイコンを 長おし →「削除」
-2. ブラウザで **https://gigayama.github.io/KANA_Master/** を開く
+2. ブラウザで **https://kana-master.giga-school.com/** を開く
 3. メニューの「アプリをインストール／ホーム画面に追加」を もう一度
 4. Chromebook で 古いアプリが残って じゃまをするときは、
    `chrome://apps` から 古い方を 削除する
@@ -517,7 +525,7 @@ MIM-PM に ならった **1 分 × 2 = 2 分** の みじかい 課題です（`
 ホームの いちばん下に、たたんである **大人向けのまとめ**（`GuardianPanel`）が
 あります。学習日数・自力で書ける文字数・復習まちの数に加えて、
 **いま どの単元で つまずいているか** を ことばで出します。
-記録は端末内の `localStorage` だけで、どこにも送信しません。
+記録は端末内の `localStorage` だけで、このアプリが外へ送ることはありません。
 
 ---
 
@@ -563,10 +571,11 @@ GIGA山の学習アプリ 9 本は、学習のたびに **共通の形** のロ�
 
 | 項目 | 値 |
 | --- | --- |
-| 保存先 | `localStorage` の **`study.records.v1`**（オリジンは `gigayama.github.io`） |
+| 保存先 | `localStorage` の **`study.records.v1`**（オリジンは `kana-master.giga-school.com`） |
 | `appId` | **`kana-master`** |
 | 配布形態 | グローバル（IIFE）。`globalThis.StudyLog` / `globalThis.KanaStudy` |
-| 送信 | **アプリは保存のみ。外部送信は一切しません** |
+| 送信 | **アプリは保存のみ。外部送信は一切しません**。先生のスプレッドシートへ送るのは、学習ポータル（`gamification.giga-school.com/manabi-portal/`）です |
+| ポータルへの受け渡し | `js/records-hub-client.js` が、同じブラウザの中の `gamification.giga-school.com` の保存場所へ 控えを写します（端末の中だけ。CSP の `frame-src` で 相手を 1 つに絞っています） |
 | 個人情報 | 氏名・出席番号などは**持ちません**。だれの記録かは送信ページが付けます |
 
 ### `study.records.v1` は このアプリ専用のキーでは ありません
@@ -742,6 +751,24 @@ node tools/check-study.js
 ちからだめしを 足したときに 増えたキーです。**前のバージョンの記録はそのまま
 使えます**（`kkm_v3_progress` はそのまま読み、無ければ さらに古い
 `kkm_v2_mastered` から移行します）。
+
+書いた字の線や絵は 保存しません（採点の結果だけを 残します）。
+
+### プライバシーと利用規約のページ（`privacy.html` / `terms.html`）
+
+どの画面でも いちばん下に出る「利用規約」「プライバシー」の 行き先です。リンクは
+正本の部品 `web/giga-app-links.js` が この 2 つの名前で はります。
+**どちらも 手で書く ふつうの HTML で、ビルドの 生成物では ありません。** 見た目は
+`css/legal.css` だけを使い、スクリプトは 1 行も 置いていません（A4 で 印刷できます）。
+
+> ⚠️ **保存するもの・外へ送るもの・消しかたを 変えたら、`privacy.html` も
+> 同じ変更で 直し、「最終更新」の日付を 変えてください。**
+> 学校は このページを 読んで、使ってよいかを 決めます。
+
+`npm run check` が 見ているのは、リンク先が 在るか、日付が そろっているか、
+CSP に書いた 通信先と 読み上げ（`speechSynthesis`）が ページに 書かれているか、
+カメラ・マイク・Cookie を「使わない」と 書いたまま 使いはじめていないか、です。
+文章が 本当かどうかは、最後は 人が 読んで たしかめてください。
 
 ## 見た目（デザイン）について
 
@@ -945,15 +972,15 @@ Web フォントとして配布することは許諾されていません。そ�
 1. 端末に入っていれば それを使う（`N` / `NK` / `NP`、和名・欧文名・スペース無しの
    別名まで並べて取りこぼさないようにしています）
 2. macOS の「游教科書体」
-3. どれも無ければ Google Fonts の **Klee One**（教科書体スタイルの楷書）
+3. どれも無ければ **Klee One**（教科書体スタイルの楷書。`fonts/` に同梱）
 
 の順にフォールバックします。
 
 **フォント指定は `src/extra.css` の CSS 変数 `--kkm-font-kyokasho` ただ 1 か所です。**
 ここを直せば画面のすべての文字が同じ書体でそろいます。別の場所に書き足さないでください。
-（3 のフォールバック先である Klee One の `<link>` だけは `index.html` にあります。
-Google Fonts は「見た目だけ」の依存なので、学校でふさがれても字の形が
-かわるだけでアプリは動きます。）
+（3 のフォールバック先である Klee One は `fonts.css` と `fonts/*.woff2` です。
+`node tools/fonts/build-fonts.mjs` の生成物で、手では直しません。
+Google Fonts からは 取っていません。）
 
 なお、**練習キャンバスのお手本はフォントではありません**（下記）。そのため
 端末に教科書体が入っているかどうかで お手本の形は変わりません。
@@ -1135,6 +1162,11 @@ KanjiVG のストロークデータ 1 つから**作っています（`src/App.j
 作ってあります（もんだいは かならず 絵・ことば・マスの形で 成り立たせ、
 音声は そえもの）。Chromebook や 学校端末で 音声が無くても こまりません。
 
+端末やブラウザの声の種類によっては、読み上げる文字が 声の提供元（Google や
+Microsoft など）へ 送られることがあります。アプリは 声の種類を 選びわけて
+いないので、`privacy.html` に そのまま 書いてあります。端末の中だけで 作る声に
+しぼりたくなったら、`SpeechSynthesisVoice.localService` で 見わけられます。
+
 ## 主なファイル
 
 | ファイル | 役割 |
@@ -1145,7 +1177,7 @@ KanjiVG のストロークデータ 1 つから**作っています（`src/App.j
 | **`tailwind.config.js`** | 配色（テーマ）の唯一の定義場所（**原本**） |
 | **`src/install-hook.js`** | `beforeinstallprompt` の捕捉（`<head>` 最上部・**原本**） |
 | **`src/boot.js`** | Service Worker の登録・「あたらしい ばん」のおしらせ・manifest の `id`/`scope`/`start_url` の自己点検（**原本**） |
-| `js/` `css/` `vendor/` `data/` | **生成物。手で編集しない**（`npm run build` / `npm run kanjivg`） |
+| `js/` `css/app.css` `vendor/` `data/` | **生成物。手で編集しない**（`npm run build` / `npm run kanjivg`） |
 | `studyLog.js` | 学習ログ `study.v1` の保存だけを行う層（**全アプリ共通・不変**） |
 | `studySession.js` | 学習ログの組み立て（このアプリ固有・純関数） |
 | `tools/build.mjs` | ビルド |
@@ -1158,6 +1190,8 @@ KanjiVG のストロークデータ 1 つから**作っています（`src/App.j
 | `manifest.webmanifest` | PWA マニフェスト |
 | `sw.js` | Service Worker（オフライン対応） |
 | `offline.html` | 圏外用の画面（JS も外部資産も使わない） |
+| **`privacy.html`** / **`terms.html`** | プライバシーポリシーと利用規約（読むだけの ページ。JS なし・**原本**） |
+| **`css/legal.css`** | 上の 2 枚だけで使う CSS（画面と A4 の印刷・**原本**） |
 | `icon-*.png` / `apple-touch-icon.png` / `favicon.png` | アプリアイコン |
 | `mascot.png` / `mascot-full.png` | マスコット「えんぴつせんせい」の絵（顔・ぜんしん） |
 
