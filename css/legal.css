@@ -1,0 +1,154 @@
+/* ============================================================
+   privacy.html・terms.html だけで つかう スタイル
+   ------------------------------------------------------------
+   先生・保護者・教育委員会の方が、画面でも 紙でも 読む 2まい。
+
+   css/app.css は つかわない。あちらは ビルドの 生成物（npm run build）で、
+   画面いっぱいに 固定して 中だけを スクロールさせる つくりなので、
+   長い 読み物には あわない（印刷すると 1ページめしか 出ない）。
+   この ファイルは 生成物では ない。手で 直してよい。
+
+   外からは なにも 読まない。書体も 端末に あるものだけ。
+   ============================================================ */
+:root{
+  color-scheme:light dark;
+  --lg-page:#FAF7F0;      /* アプリと おなじ 和紙いろ（washi-100） */
+  --lg-sheet:#FFFFFF;
+  --lg-tint:#FDF5F2;      /* shu-50 */
+  --lg-kids:#FDF8EC;      /* yamabuki-50 */
+  --lg-ink:#2E2A25;       /* sumi-800 */
+  --lg-sub:#5C554C;       /* sumi-600 */
+  --lg-head:#93331E;      /* shu-700 */
+  --lg-link:#93331E;
+  --lg-seen:#493C60;      /* fuji-700 */
+  --lg-line:#DED8CD;      /* sumi-200 */
+  --lg-mark:#B34328;      /* shu-600 */
+  --lg-gold:#C08C26;      /* yamabuki-500 */
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --lg-page:#1C1916;
+    --lg-sheet:#27231F;
+    --lg-tint:#3A2A24;
+    --lg-kids:#383020;
+    --lg-ink:#F4EFE4;
+    --lg-sub:#C9C0B2;
+    --lg-head:#F4B8A4;
+    --lg-link:#F4B8A4;
+    --lg-seen:#D5CBE3;
+    --lg-line:#574F45;
+    --lg-mark:#D97E65;
+    --lg-gold:#D9A840;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px))
+          calc(28px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));
+  background:var(--lg-page);
+  color:var(--lg-ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  font-size:clamp(16px,0.3vw + 15px,18px);
+  line-height:1.9;
+  overflow-wrap:anywhere;      /* ながい アドレスで 横に はみ出さない */
+}
+
+a{color:var(--lg-link);text-decoration:underline;text-underline-offset:.18em}
+a:visited{color:var(--lg-seen)}
+:focus-visible{outline:3px solid var(--lg-head);outline-offset:3px;border-radius:4px}
+
+/* ---------- 上の おび ---------- */
+.lg-top,.lg-sheet,.lg-foot{max-width:820px;margin-inline:auto}
+.lg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:4px 4px 12px}
+.lg-app{display:inline-flex;align-items:center;gap:10px;margin:0;font-weight:700}
+.lg-app img{display:block;border-radius:8px}
+
+/* ---------- 行き先の ボタン ---------- */
+.lg-nav{display:flex;flex-wrap:wrap;gap:12px;margin:2.4em 0 0;padding:0;list-style:none}
+.lg-nav li{margin:0}
+.lg-btn,.lg-btn:visited{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:6px 18px;
+  border:2px solid var(--lg-head);border-radius:12px;
+  background:var(--lg-sheet);color:var(--lg-link);
+  font-weight:700;line-height:1.5;text-decoration:none;
+}
+@media (hover:hover){.lg-btn:hover{background:var(--lg-tint);text-decoration:underline}}
+
+/* ---------- 本文の 紙 ---------- */
+.lg-sheet{
+  background:var(--lg-sheet);
+  border:1px solid var(--lg-line);border-radius:16px;
+  padding:clamp(18px,4vw,44px) clamp(16px,4vw,44px);
+}
+h1{
+  margin:0 0 8px;padding-bottom:12px;
+  border-bottom:4px solid var(--lg-mark);
+  font-size:clamp(23px,2vw + 17px,32px);line-height:1.5;
+}
+h2{margin:2.3em 0 .6em;color:var(--lg-head);font-size:clamp(19px,0.7vw + 17px,23px);line-height:1.6}
+h3{margin:1.6em 0 .4em;font-size:1em;line-height:1.7}
+h2 + h3{margin-top:.6em}
+p{margin:.7em 0}
+ul,ol{margin:.7em 0;padding-left:1.6em}
+li{margin:.35em 0}
+strong{font-weight:700}
+.lg-meta{margin:0 0 1.6em;color:var(--lg-sub);font-size:.94em}
+
+.lg-box{margin:1.4em 0;padding:14px 20px;border:1px solid var(--lg-line);border-left:6px solid var(--lg-head);border-radius:12px;background:var(--lg-tint)}
+.lg-box.is-kids{border-left-color:var(--lg-gold);background:var(--lg-kids)}
+.lg-box h2{margin:0 0 .3em;color:var(--lg-ink);font-size:1.05em}
+.lg-box > :last-child{margin-bottom:0}
+/* アドレスは ハイフンの ところで 2行に われると 読みまちがえやすい。
+   まとめて つぎの 行へ おくり、それでも 入らないときだけ 中で おりかえす */
+.lg-host{display:inline-block;max-width:100%}
+
+/* ---------- 表（せまい 画面では 1行ずつの カードに する） ---------- */
+table{width:100%;margin:1em 0;border-collapse:collapse;font-size:.95em;line-height:1.75}
+th,td{padding:10px 12px;border:1px solid var(--lg-line);text-align:left;vertical-align:top}
+thead th{background:var(--lg-tint);white-space:nowrap}
+tbody th{width:27%}
+@media screen and (max-width:640px){
+  table,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tbody tr{margin:0 0 12px;padding:12px 14px;border:1px solid var(--lg-line);border-radius:12px}
+  th,td{padding:0;border:0}
+  tbody th{width:auto;margin-bottom:4px}
+  td[data-label]{margin-top:6px}
+  td[data-label]::before{content:attr(data-label);display:block;color:var(--lg-sub);font-size:.88em;font-weight:700}
+}
+
+.lg-foot{padding:16px 4px 0;color:var(--lg-sub);font-size:.9em}
+.lg-foot p{margin:0}
+
+/* 色の 指定が 無効に される 端末（ハイコントラスト）でも、
+   押せる ところと かこみが わかるように 線だけは のこす */
+@media (forced-colors:active){
+  .lg-btn{border-color:LinkText}
+  .lg-box,.lg-sheet{border-color:CanvasText}
+}
+
+/* ---------- いんさつ（A4 たて。学校へ 提出する 紙として） ---------- */
+@page{size:A4 portrait;margin:16mm 15mm}
+@media print{
+  :root{
+    color-scheme:light;
+    --lg-page:#FFFFFF;--lg-sheet:#FFFFFF;--lg-tint:#FFFFFF;--lg-kids:#FFFFFF;
+    --lg-ink:#000000;--lg-sub:#333333;--lg-head:#000000;--lg-link:#000000;--lg-seen:#000000;
+    --lg-line:#999999;--lg-mark:#666666;--lg-gold:#666666;
+  }
+  body{padding:0;font-size:10.5pt;line-height:1.75}
+  .lg-top .lg-btn,.lg-nav{display:none}
+  .lg-top{padding:0 0 4mm}
+  .lg-sheet{max-width:none;padding:0;border:0;border-radius:0}
+  h1{font-size:17pt}
+  h2{margin-top:1.5em;font-size:12.5pt;break-after:avoid}
+  h3{break-after:avoid}
+  tr,li,.lg-box{break-inside:avoid}
+  table{width:calc(100% - 1px)}      /* 右の けい線が 紙の はしで 欠けないように */
+  /* 紙では リンクを 押せないので、外の 行き先は 字で そえる */
+  .lg-sheet a[href^="https://"]::after{content:"（" attr(href) "）";font-size:.85em;font-weight:400}
+}

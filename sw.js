@@ -15,7 +15,7 @@
 
 // この数字は 手で 上げません。`npm run build` の 最後に build-sw が
 // 先読みファイルの中身から 自動で 決めます（上げ忘れが 起きない 形）。
-const APP_VERSION = 'v5f141a7a'; /* __APP_VERSION__ */
+const APP_VERSION = 'v3ee3bb43'; /* __APP_VERSION__ */
 
 // このアプリ専用の 目じるし。
 // キャッシュ置き場（CacheStorage）は gigayama.github.io という サイト全体で
@@ -38,8 +38,11 @@ const PRECACHE_URLS = [
   './',
   './index.html',
   './offline.html',
+  './privacy.html',
+  './terms.html',
   './manifest.webmanifest',
   './css/app.css',
+  './css/legal.css',
   './vendor/react.js',
   './data/kanjivg-kana.js',
   './studyLog.js',
@@ -60,6 +63,23 @@ const PRECACHE_URLS = [
   './mascot.png',
   './mascot-full.png',
 ];
+
+/* ひらいた ページを、どの 名前で しまうか。
+
+   前は、画面遷移の 返事を ぜんぶ './index.html' の 名前で しまっていた。
+   すると、プライバシーの ページや 記録の 受け渡し口（records-export.html）を
+   1 回 ひらいた だけで、しまってあった アプリ本体が その ページに すりかわる。
+   つぎに 圏外で ひらくと、アプリの かわりに その ページが 出ていた。
+
+   だから、しまうのは 上の 一覧に ある ものだけに して、それぞれ 自分の
+   名前で しまう。一覧に 無い ページは しまわない（null を 返す）。
+   './' と './index.html' は おなじ 本体なので、'./index.html' に そろえる。 */
+const HOME_PATH = new URL('./', self.location.href).pathname;   // '/' か '/KANA_Master/'
+function pageKeyOf(url) {
+  if (!url.pathname.startsWith(HOME_PATH)) return null;
+  const key = './' + (url.pathname.slice(HOME_PATH.length) || 'index.html');
+  return PRECACHE_URLS.includes(key) ? key : null;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -101,7 +121,8 @@ self.addEventListener('fetch', (event) => {
   try { url = new URL(req.url); } catch (e) { return; }
 
   /* 1) 画面遷移（HTML）：ネットワーク優先。
-        更新を すぐ 届け、圏外なら 保存してある 本体を 出す。
+        更新を すぐ 届け、圏外なら 保存してある ページを 出す
+        （ひらこうとした ページ → アプリ本体 の じゅんに さがす）。
         本体も まだ 無い（はじめから 圏外だった）ときは、ブラウザの
         「接続できません」画面ではなく アプリと同じ配色の offline.html。
 
@@ -116,9 +137,11 @@ self.addEventListener('fetch', (event) => {
           子どもには、アドレスバーの ない まっ白な 404 だけが 見える。
           手元に 本体が 残っていれば、それを 出して アプリを 生かす。 */
   if (req.mode === 'navigate') {
+    const pageKey = pageKeyOf(url);
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_STATIC);
-      const saved = async () => (await cache.match('./index.html'))
+      const saved = async () => (pageKey && (await cache.match(pageKey)))
+                             || (await cache.match('./index.html'))
                              || (await cache.match('./'));
       try {
         const fresh = await fetch(req);
@@ -126,7 +149,7 @@ self.addEventListener('fetch', (event) => {
           // 404 / 500 …… 保存してある 本体で しのぐ（エラー画面は 保存しない）
           return (await saved()) || fresh;
         }
-        cache.put('./index.html', fresh.clone()).catch(() => {});
+        if (pageKey) cache.put(pageKey, fresh.clone()).catch(() => {});
         return fresh;
       } catch (e) {
         return (await saved())
@@ -186,6 +209,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // それ以外（Google Fonts など 見た目だけの もの）は ふつうに ネットワークへ。
-  // 届かなくても 端末の フォントに 落ちるだけで、アプリは 動く。
+  // それ以外（ほかの サイトの もの）は さわらない。
+  // この アプリが 要る ものは、書体まで ぜんぶ 自分の フォルダに ある。
 });

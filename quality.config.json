@@ -2,6 +2,7 @@
   "standard": {
     "repoName": "KANA_Master",
     "sw": "static",
+    "htmlFiles": ["index.html", "offline.html", "privacy.html", "terms.html"],
     "skips": [
       {
         "id": "C_PAGEHIDE",

@@ -13,7 +13,7 @@
      3. あたらしい ばんは 押すまで 切りかわらないか（3秒 放置）
      4. 押したら 切りかわるか
      5. 同じサイトの 他のアプリの キャッシュを 巻きぞえに していないか
-     6. 圏外で 起動するか
+     6. 圏外で 起動するか（ほかの ページを ひらいた あとでも）。規約の ページも 読めるか
      7. サーバーが 404 を かえしても アプリが 出るか（エラー画面を 保存しないか）
      8. 本体が 無ければ offline.html が 出るか
      9. App が 出てこないとき「なおす」ボタンが 出るか
@@ -109,14 +109,37 @@ try {
   writeFileSync(SW, swSrc, 'utf8');   // 版を 元に もどす
 }
 
-/* ── 6. 圏外で 起動するか ─────────────────────────────── */
+/* ── 6. 圏外で 起動するか ───────────────────────────────
+   圏外に なる まえに、アプリいがいの ページも ひらいておく。
+   前は、ひらいた ページを なんでも アプリ本体の 名前で しまっていたので、
+   これだけで 圏外の アプリが プライバシーの ページに すりかわっていた。
+   records-export.html は 学習ポータルが iframe で ひらく 受け渡し口、
+   絵は「ページ」として じかに ひらかれることも ある もの。 */
 await page.goto(URL_BASE, { waitUntil: 'load' });
 await page.waitForTimeout(2500);
+for (const file of ['privacy.html', 'terms.html', 'records-export.html', 'icon-512.png']) {
+  const p = await ctx.newPage();
+  await p.goto(URL_BASE + file, { waitUntil: 'load' });
+  await p.waitForTimeout(300);
+  await p.close();
+}
 await ctx.setOffline(true);
 await page.reload({ waitUntil: 'load' }).catch(() => {});
 await page.waitForTimeout(2500);
 const offlineText = (await page.locator('#root').innerText().catch(() => '')).trim();
 say('圏外でも起動する', offlineText.length > 100, `#root の文字数 ${offlineText.length}`);
+
+for (const [file, title] of [['privacy.html', 'プライバシーポリシー'], ['terms.html', '利用規約']]) {
+  const p = await ctx.newPage();
+  await p.goto(URL_BASE + file, { waitUntil: 'load' }).catch(() => {});
+  // 見出しだけでなく、見た目（css/legal.css）も とどいているか。ボタンの 高さで 見る
+  const seen = await p.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent || null,
+    button: getComputedStyle(document.querySelector('.lg-btn') || document.body).minHeight,
+  })).catch(() => ({}));
+  say(`圏外でも ${file} が読める`, seen.h1 === title && seen.button === '48px', JSON.stringify(seen));
+  await p.close();
+}
 
 /* ── 7. サーバーが 404 を かえしても アプリが 出るか ────
    fetch は 404 でも「成功」で かえる。navigate で それを そのまま
